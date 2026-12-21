@@ -1,1 +1,79 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies & package managers
+node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.bun/
+
+# next.js & build outputs
+/.next/
+/out/
+/build/
+/dist/
+.turbo/
+.swc/
+.cache/
+
+# typescript & lint caches
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+
+# testing & coverage
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# environment & secrets (keep .env.example committable)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# solana & web3 local artifacts / keypairs
+*-keypair.json
+keypair*.json
+id.json
+.keys/
+test-ledger/
+.anchor/
+.surfpool/
+
+# deployment platforms
+.vercel
+.netlify
+
+# logs & debug
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# os & editors
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# local private docs
 docs/
