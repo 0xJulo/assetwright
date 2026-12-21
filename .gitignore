@@ -75,5 +75,6 @@ Desktop.ini
 *.swo
 *~
 
-# local private docs
+# local private docs & agent instructions
 docs/
+GEMINI.md

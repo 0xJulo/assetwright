@@ -1,26 +1,137 @@
 @import "tailwindcss";
 
+/*
+ * Assetwright — Antigravity Carbon Design Tokens
+ * Mirrors Figma collections: Primitives (Value) -> Color (Dark)
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* Primitives — Carbon */
+  --primitive-carbon-950: #0b0b0d;
+  --primitive-carbon-900: #0f0f12;
+  --primitive-carbon-850: #141418;
+  --primitive-carbon-825: #191920;
+  --primitive-carbon-800: #1b1b21;
+  --primitive-carbon-750: #1e1e24;
+  --primitive-carbon-700: #2a2a33;
+  --primitive-carbon-600: #3a3a46;
+  --primitive-carbon-500: #5e5e6c;
+  --primitive-carbon-400: #8a8a98;
+  --primitive-carbon-200: #c4c4ce;
+  --primitive-carbon-150: #e4e4ea;
+  --primitive-carbon-100: #f2f2f5;
+  --primitive-carbon-50: #f4f4f6;
+
+  /* Primitives — Periwinkle */
+  --primitive-periwinkle-950: #161d30;
+  --primitive-periwinkle-800: #28365a;
+  --primitive-periwinkle-400: #7c9bff;
+  --primitive-periwinkle-300: #a5acc4;
+
+  /* Primitives — Emerald */
+  --primitive-emerald-950: #102318;
+  --primitive-emerald-800: #1d422c;
+  --primitive-emerald-400: #4ade80;
+
+  /* Primitives — Amber */
+  --primitive-amber-950: #221a0d;
+  --primitive-amber-800: #473518;
+  --primitive-amber-400: #f5b942;
+  --primitive-amber-300: #d6b16a;
+
+  /* Primitives — Crimson */
+  --primitive-crimson-950: #211316;
+  --primitive-crimson-800: #462127;
+  --primitive-crimson-400: #f87171;
+  --primitive-crimson-300: #e5989b;
+
+  /* Semantic — Surfaces */
+  --color-bg-canvas: var(--primitive-carbon-950);
+  --color-bg-pane: var(--primitive-carbon-900);
+  --color-bg-surface: var(--primitive-carbon-850);
+  --color-bg-elevated: var(--primitive-carbon-800);
+  --color-bg-code: var(--primitive-carbon-825);
+
+  /* Semantic — Borders & Hairlines */
+  --color-border-subtle: var(--primitive-carbon-750);
+  --color-border-default: var(--primitive-carbon-700);
+  --color-border-strong: var(--primitive-carbon-600);
+
+  /* Semantic — Typography */
+  --color-text-primary: var(--primitive-carbon-100);
+  --color-text-body: var(--primitive-carbon-200);
+  --color-text-secondary: var(--primitive-carbon-400);
+  --color-text-muted: var(--primitive-carbon-500);
+  --color-text-code: var(--primitive-periwinkle-300);
+  --color-text-inverse: var(--primitive-carbon-950);
+
+  /* Semantic — Interactive & Accent */
+  --color-action-primary-bg: var(--primitive-carbon-50);
+  --color-action-primary-hover: var(--primitive-carbon-150);
+  --color-accent-default: var(--primitive-periwinkle-400);
+  --color-accent-subtle: var(--primitive-periwinkle-950);
+  --color-accent-border: var(--primitive-periwinkle-800);
+
+  /* Semantic — Statuses (Devnet & RWA Guardrails) */
+  --color-status-success: var(--primitive-emerald-400);
+  --color-status-success-subtle: var(--primitive-emerald-950);
+  --color-status-success-border: var(--primitive-emerald-800);
+  --color-status-warning: var(--primitive-amber-400);
+  --color-status-warning-subtle: var(--primitive-amber-950);
+  --color-status-warning-border: var(--primitive-amber-800);
+  --color-status-danger: var(--primitive-crimson-400);
+  --color-status-danger-subtle: var(--primitive-crimson-950);
+  --color-status-danger-border: var(--primitive-crimson-800);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Fonts */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Background-scoped tokens -> bg-canvas, bg-pane, bg-surface, bg-elevated, bg-code, bg-action-primary */
+  --background-color-canvas: var(--color-bg-canvas);
+  --background-color-pane: var(--color-bg-pane);
+  --background-color-surface: var(--color-bg-surface);
+  --background-color-elevated: var(--color-bg-elevated);
+  --background-color-code: var(--color-bg-code);
+  --background-color-action-primary: var(--color-action-primary-bg);
+  --background-color-action-primary-hover: var(--color-action-primary-hover);
+
+  /* Border-scoped tokens -> border-subtle, border-default, border-strong */
+  --border-color-subtle: var(--color-border-subtle);
+  --border-color-default: var(--color-border-default);
+  --border-color-strong: var(--color-border-strong);
+
+  /* Text-scoped tokens -> text-primary, text-body, text-secondary, text-muted, text-code, text-inverse */
+  --text-color-primary: var(--color-text-primary);
+  --text-color-body: var(--color-text-body);
+  --text-color-secondary: var(--color-text-secondary);
+  --text-color-muted: var(--color-text-muted);
+  --text-color-code: var(--color-text-code);
+  --text-color-inverse: var(--color-text-inverse);
+
+  /* Multi-use accent & status colors -> bg-*, text-*, border-* */
+  --color-accent: var(--color-accent-default);
+  --color-accent-subtle: var(--color-accent-subtle);
+  --color-accent-border: var(--color-accent-border);
+
+  --color-status-success: var(--color-status-success);
+  --color-status-success-subtle: var(--color-status-success-subtle);
+  --color-status-success-border: var(--color-status-success-border);
+
+  --color-status-warning: var(--color-status-warning);
+  --color-status-warning-subtle: var(--color-status-warning-subtle);
+  --color-status-warning-border: var(--color-status-warning-border);
+
+  --color-status-danger: var(--color-status-danger);
+  --color-status-danger-subtle: var(--color-status-danger-subtle);
+  --color-status-danger-border: var(--color-status-danger-border);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-body);
+  font-family: var(--font-sans);
 }
