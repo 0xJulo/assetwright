@@ -1,69 +1,115 @@
-import Image from "next/image";
+import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { AppShell } from "@/components/shell/app-shell";
+import { Badge } from "@/components/ui/badge";
+import { BlueprintCard } from "@/components/home/blueprint-card";
+import { ActionCard } from "@/components/home/action-card";
+import {
+  MOCK_DEPLOYED_TOKENS,
+  MOCK_DRAFTS,
+  RWA_BLUEPRINTS,
+} from "@/data/blueprints";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <AppShell
+      activeNav="home"
+      drafts={MOCK_DRAFTS}
+      deployedTokens={MOCK_DEPLOYED_TOKENS}
+      breadcrumb={
+        <>
+          <span className="font-medium text-primary">Home</span>
+          <span className="text-muted" aria-hidden="true">
+            ·
+          </span>
+          <span className="text-[12.5px] text-muted">
+            Token-2022 RWA Studio
+          </span>
+        </>
+      }
+    >
+      <div className="mx-auto flex w-full max-w-[1168px] flex-col gap-8 px-8 py-11 lg:px-16">
+        {/* Hero */}
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="accent" mono={false}>
+              Token-2022 Exclusive
+            </Badge>
+            <Badge variant="neutral" mono={false}>
+              11 V1 Extensions
+            </Badge>
+            <Badge variant="success" mono={false}>
+              Solana Devnet Sandbox
+            </Badge>
+          </div>
+
+          <h1 className="text-[28px] font-semibold leading-9 tracking-[-0.02em] text-primary">
+            Tokenise &amp; manage regulated RWAs on Solana
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="max-w-[760px] text-[14px] leading-[21px] text-secondary">
+            Start from an opinionated RWA blueprint or craft a custom Token-2022
+            configuration from scratch. Built-in compatibility guardrails, live
+            rent estimation, and a dedicated day-2 console.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </header>
+
+        <hr className="border-0 border-t border-subtle" />
+
+        {/* Section 1: Opinionated RWA Blueprints */}
+        <section aria-labelledby="blueprints-heading" className="flex flex-col gap-4">
+          <div className="flex items-end justify-between gap-4">
+            <div className="space-y-0.5">
+              <h2
+                id="blueprints-heading"
+                className="text-[16px] font-semibold leading-[22px] text-primary"
+              >
+                Start from an RWA Blueprint
+              </h2>
+              <p className="text-[12.5px] leading-[17px] text-muted">
+                Pre-filled Token-2022 recipes with institutional compliance
+                defaults—fully editable in the workbench.
+              </p>
+            </div>
+
+            <Badge variant="muted" mono>
+              {RWA_BLUEPRINTS.length} Presets
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {RWA_BLUEPRINTS.map((blueprint) => (
+              <BlueprintCard key={blueprint.id} blueprint={blueprint} />
+            ))}
+          </div>
+        </section>
+
+        {/* Section 2: Start from Scratch & Import Existing Mint */}
+        <section
+          aria-label="Custom creation and mint import"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
+          <ActionCard
+            surface="surface"
+            iconVariant="elevated"
+            icon={<Sparkles className="size-[18px]" strokeWidth={1.75} />}
+            title="Start from Scratch"
+            description="Open a blank workbench and toggle any of the 11 V1 Token-2022 extensions."
+            actionLabel="Blank Draft"
+            actionVariant="primary"
+            actionIcon={<ArrowRight className="size-3.5" strokeWidth={2} />}
+          />
+
+          <ActionCard
+            surface="pane"
+            iconVariant="surface"
+            icon={<Search className="size-[18px] text-secondary" strokeWidth={1.75} />}
+            title="Import Devnet Mint"
+            description="Paste an existing Token-2022 mint address to inspect live RPC state and manage it."
+            actionLabel="Import Mint"
+            actionVariant="secondary"
+          />
+        </section>
+      </div>
+    </AppShell>
   );
 }
