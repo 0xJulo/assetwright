@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Lock, Shield, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { IconBox } from "@/components/ui/icon-box";
@@ -68,9 +69,9 @@ export function BlueprintCard({ blueprint }: BlueprintCardProps) {
         <p className="text-[11px] leading-[15px] text-muted">
           {blueprint.authorityNote}
         </p>
-        <button
-          type="button"
-          className="flex w-full cursor-pointer items-center justify-between rounded-[6px] py-0.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+        <Link
+          href={`/workbench?blueprint=${blueprint.id}`}
+          className="flex w-full items-center justify-between rounded-[6px] py-0.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
           <span
             className={[
@@ -89,7 +90,7 @@ export function BlueprintCard({ blueprint }: BlueprintCardProps) {
             ].join(" ")}
             strokeWidth={1.9}
           />
-        </button>
+        </Link>
       </div>
     </article>
   );

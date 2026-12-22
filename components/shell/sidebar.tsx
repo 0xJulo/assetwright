@@ -10,12 +10,16 @@ import type {
 
 interface SidebarProps {
   activeNav?: "home" | "new" | "import";
+  activeDraftId?: string;
+  activeMintAddress?: string;
   drafts: readonly SidebarDraftItem[];
   deployedTokens: readonly SidebarDeployedItem[];
 }
 
 export function Sidebar({
-  activeNav = "home",
+  activeNav,
+  activeDraftId,
+  activeMintAddress,
   drafts,
   deployedTokens,
 }: SidebarProps) {
@@ -27,11 +31,13 @@ export function Sidebar({
           <SidebarNavItem
             icon={<Home className="size-3.5" strokeWidth={1.8} />}
             label="Home"
+            href="/"
             active={activeNav === "home"}
           />
           <SidebarNavItem
             icon={<Plus className="size-3.5" strokeWidth={1.8} />}
             label="New Token"
+            href="/workbench"
             active={activeNav === "new"}
           />
           <SidebarNavItem
@@ -67,6 +73,9 @@ export function Sidebar({
                   title={draft.name}
                   subtitle={`${draft.extensionCount} extensions · ${draft.symbol}`}
                   meta={draft.updatedLabel}
+                  href={`/workbench?draft=${draft.id}`}
+                  active={activeDraftId === draft.id}
+                  metaTone="accent"
                 />
               ))}
             </div>
@@ -97,6 +106,9 @@ export function Sidebar({
                   title={token.name}
                   subtitle={`${token.shortAddress} · ${token.symbol}`}
                   meta={token.source}
+                  href={`/tokens/${token.mintAddress}`}
+                  active={activeMintAddress === token.mintAddress}
+                  metaTone="success"
                 />
               ))}
             </div>

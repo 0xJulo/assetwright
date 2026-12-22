@@ -95,6 +95,7 @@ export default function HomePage() {
             title="Start from Scratch"
             description="Open a blank workbench and toggle any of the 11 V1 Token-2022 extensions."
             actionLabel="Blank Draft"
+            actionHref="/workbench"
             actionVariant="primary"
             actionIcon={<ArrowRight className="size-3.5" strokeWidth={2} />}
           />

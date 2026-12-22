@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, type ButtonVariant } from "@/components/ui/button";
 import { IconBox, type IconBoxVariant } from "@/components/ui/icon-box";
@@ -9,9 +10,19 @@ interface ActionCardProps {
   title: string;
   description: string;
   actionLabel: string;
+  actionHref?: string;
   actionIcon?: ReactNode;
   actionVariant?: ButtonVariant;
 }
+
+const LINK_VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary:
+    "bg-action-primary text-inverse font-semibold hover:bg-action-primary-hover",
+  secondary:
+    "bg-surface text-primary font-medium border border-strong hover:bg-elevated",
+  ghost:
+    "bg-transparent text-body font-medium hover:bg-elevated hover:text-primary",
+};
 
 export function ActionCard({
   icon,
@@ -20,6 +31,7 @@ export function ActionCard({
   title,
   description,
   actionLabel,
+  actionHref,
   actionIcon,
   actionVariant = "secondary",
 }: ActionCardProps) {
@@ -44,10 +56,23 @@ export function ActionCard({
         </div>
       </div>
 
-      <Button variant={actionVariant} size="md">
-        <span>{actionLabel}</span>
-        {actionIcon}
-      </Button>
+      {actionHref ? (
+        <Link
+          href={actionHref}
+          className={[
+            "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[8px] px-3.5 text-[12.5px] leading-4 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
+            LINK_VARIANT_CLASSES[actionVariant],
+          ].join(" ")}
+        >
+          <span>{actionLabel}</span>
+          {actionIcon}
+        </Link>
+      ) : (
+        <Button variant={actionVariant} size="md">
+          <span>{actionLabel}</span>
+          {actionIcon}
+        </Button>
+      )}
     </div>
   );
 }
