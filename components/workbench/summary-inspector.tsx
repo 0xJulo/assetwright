@@ -16,9 +16,17 @@ const INSPECTOR_TABS: readonly SegmentedOption<"summary" | "json">[] = [
 
 interface SummaryInspectorProps {
   draft: WorkbenchDraftData;
+  activeTab?: "summary" | "json";
+  onTabChange?: (tab: "summary" | "json") => void;
+  onReviewClick?: () => void;
 }
 
-export function SummaryInspector({ draft }: SummaryInspectorProps) {
+export function SummaryInspector({
+  draft,
+  activeTab = "summary",
+  onTabChange,
+  onReviewClick,
+}: SummaryInspectorProps) {
   const enabledExtensions = draft.extensions.filter(
     (e) => e.status === "enabled"
   );
@@ -39,7 +47,8 @@ export function SummaryInspector({ draft }: SummaryInspectorProps) {
       headerRight={
         <SegmentedControl
           options={INSPECTOR_TABS}
-          value="summary"
+          value={activeTab}
+          onChange={onTabChange}
           size="xs"
           ariaLabel="Summary view mode"
         />
@@ -55,114 +64,143 @@ export function SummaryInspector({ draft }: SummaryInspectorProps) {
         </>
       }
     >
-      {/* Token Identity Digest */}
-      <div className="flex items-center justify-between gap-2 rounded-[8px] border border-subtle bg-surface px-3 py-2.5">
-        <div className="min-w-0 space-y-0.5">
-          <p className="truncate text-[13px] font-medium leading-[17px] text-primary">
-            {draft.name}
-          </p>
-          <p className="font-mono text-[11px] leading-[15px] text-muted">
-            Token-2022 · {draft.decimals} decimals
-          </p>
-        </div>
-        <Badge variant="accent" mono>
-          {draft.symbol}
-        </Badge>
-      </div>
-
-      {/* Enabled Extensions */}
-      <div className="flex flex-col gap-2">
-        <span className="font-mono text-[10.5px] leading-[14px] tracking-[0.06em] text-muted">
-          ENABLED EXTENSIONS ({allActiveTags.length})
-        </span>
-        <div className="flex flex-wrap gap-1.5">
-          {allActiveTags.map((tag) => (
-            <Badge
-              key={tag}
-              variant={tag === "PermanentDelegate" ? "warning" : "code"}
-              mono
-            >
-              {tag}
+      {activeTab === "json" ? (
+        <pre className="overflow-x-auto rounded-[8px] border border-subtle bg-canvas p-3 font-mono text-[11px] leading-[16px] text-code">
+          {JSON.stringify(
+            {
+              cluster: "devnet",
+              name: draft.name,
+              symbol: draft.symbol,
+              decimals: Number(draft.decimals),
+              extensions: allActiveTags,
+              authorities: Object.fromEntries(
+                draft.authorities.map((a) => [a.role, a.concreteAddress])
+              ),
+              projectedBytes: totalBytes,
+            },
+            null,
+            2
+          )}
+        </pre>
+      ) : (
+        <>
+          {/* Token Identity Digest */}
+          <div className="flex items-center justify-between gap-2 rounded-[8px] border border-subtle bg-surface px-3 py-2.5">
+            <div className="min-w-0 space-y-0.5">
+              <p className="truncate text-[13px] font-medium leading-[17px] text-primary">
+                {draft.name}
+              </p>
+              <p className="font-mono text-[11px] leading-[15px] text-muted">
+                Token-2022 · {draft.decimals} decimals
+              </p>
+            </div>
+            <Badge variant="accent" mono>
+              {draft.symbol}
             </Badge>
-          ))}
-        </div>
-      </div>
-
-      {/* Irreversible Guardrail Callout */}
-      {irreversibleCount > 0 ? (
-        <Callout
-          variant="warning"
-          icon={<AlertTriangle className="size-[15px]" strokeWidth={1.9} />}
-          title={`${irreversibleCount} Irreversible Items Flagged`}
-        >
-          PermanentDelegate and TransferFeeConfigAuthority = None require
-          explicit sign-off.
-        </Callout>
-      ) : null}
-
-      <hr className="border-0 border-t border-subtle" />
-
-      {/* Mint Size & Rent Breakdown */}
-      <div className="flex flex-col gap-2">
-        <span className="font-mono text-[10.5px] leading-[14px] tracking-[0.06em] text-muted">
-          MINT SIZE &amp; DEVNET RENT
-        </span>
-        <dl className="flex flex-col gap-2 text-[12px] leading-4">
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-secondary">Base + Fixed Extensions</dt>
-            <dd className="font-mono text-body">
-              {draft.baseAndFixedBytes} bytes
-            </dd>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-secondary">TokenMetadata (UTF-8)</dt>
-            <dd className="font-mono text-body">{draft.utf8Bytes} bytes</dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="font-medium text-primary">Total Mint Account</dt>
-            <dd className="font-mono font-medium text-primary">
-              {totalBytes} bytes
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-secondary">Tx Packing</dt>
-            <dd className="font-mono text-body">1 atomic tx (≤ 1,232 B)</dd>
-          </div>
-        </dl>
-      </div>
 
-      {/* Highlighted Rent Well */}
-      <div className="flex flex-col gap-1.5 rounded-[9px] border border-default bg-surface px-3.5 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[12.5px] font-medium leading-4 text-body">
-            Estimated Rent
-          </span>
-          <span className="font-mono text-[15px] font-medium leading-5 text-primary">
-            {draft.estimatedRentSol} SOL
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11.5px] leading-[15px] text-muted">
-            Wallet Balance
-          </span>
-          <span className="inline-flex items-center gap-1 font-mono text-[11.5px] leading-[15px] text-status-success">
-            <Check className="size-3" strokeWidth={2.2} />
-            {draft.connectedBalanceSol} SOL
-          </span>
-        </div>
-      </div>
+          {/* Enabled Extensions */}
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-[10.5px] leading-[14px] tracking-[0.06em] text-muted">
+              ENABLED EXTENSIONS ({allActiveTags.length})
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {allActiveTags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant={tag === "PermanentDelegate" ? "warning" : "code"}
+                  mono
+                >
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+          </div>
 
-      {/* Primary Review & Deploy CTA */}
-      <div className="flex flex-col gap-2.5">
-        <Button variant="primary" size="md" className="h-[42px] w-full text-[13.5px]">
-          <span>Review &amp; Deploy</span>
-          <ArrowRight className="size-[15px]" strokeWidth={2} />
-        </Button>
-        <p className="text-[11.5px] leading-4 text-muted">
-          Locks form and resolves every authority to a concrete base58 address
-          before signing.
-        </p>
-      </div>
+          {/* Irreversible Guardrail Callout */}
+          {irreversibleCount > 0 ? (
+            <Callout
+              variant="warning"
+              icon={<AlertTriangle className="size-[15px]" strokeWidth={1.9} />}
+              title={`${irreversibleCount} Irreversible Items Flagged`}
+            >
+              PermanentDelegate and TransferFeeConfigAuthority = None require
+              explicit sign-off.
+            </Callout>
+          ) : null}
+
+          <hr className="border-0 border-t border-subtle" />
+
+          {/* Mint Size & Rent Breakdown */}
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-[10.5px] leading-[14px] tracking-[0.06em] text-muted">
+              MINT SIZE &amp; DEVNET RENT
+            </span>
+            <dl className="flex flex-col gap-2 text-[12px] leading-4">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-secondary">Base + Fixed Extensions</dt>
+                <dd className="font-mono text-body">
+                  {draft.baseAndFixedBytes} bytes
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-secondary">TokenMetadata (UTF-8)</dt>
+                <dd className="font-mono text-body">{draft.utf8Bytes} bytes</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="font-medium text-primary">Total Mint Account</dt>
+                <dd className="font-mono font-medium text-primary">
+                  {totalBytes} bytes
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-secondary">Tx Packing</dt>
+                <dd className="font-mono text-body">
+                  1 atomic tx (≤ 1,232 B)
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Highlighted Rent Well */}
+          <div className="flex flex-col gap-1.5 rounded-[9px] border border-default bg-surface px-3.5 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12.5px] font-medium leading-4 text-body">
+                Estimated Rent
+              </span>
+              <span className="font-mono text-[15px] font-medium leading-5 text-primary">
+                {draft.estimatedRentSol} SOL
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11.5px] leading-[15px] text-muted">
+                Wallet Balance
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-[11.5px] leading-[15px] text-status-success">
+                <Check className="size-3" strokeWidth={2.2} />
+                {draft.connectedBalanceSol} SOL
+              </span>
+            </div>
+          </div>
+
+          {/* Primary Review & Deploy CTA */}
+          <div className="flex flex-col gap-2.5">
+            <Button
+              variant="primary"
+              size="md"
+              className="h-[42px] w-full text-[13.5px]"
+              onClick={onReviewClick}
+            >
+              <span>Review &amp; Deploy</span>
+              <ArrowRight className="size-[15px]" strokeWidth={2} />
+            </Button>
+            <p className="text-[11.5px] leading-4 text-muted">
+              Locks form and resolves every authority to a concrete base58
+              address before signing.
+            </p>
+          </div>
+        </>
+      )}
     </InspectorPane>
   );
 }
