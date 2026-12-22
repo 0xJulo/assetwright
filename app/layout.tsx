@@ -22,9 +22,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-body font-sans">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-canvas text-body font-sans"
+      >
         {children}
       </body>
     </html>

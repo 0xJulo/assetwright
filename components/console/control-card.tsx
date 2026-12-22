@@ -5,9 +5,10 @@ import type { ControlCardData } from "@/data/console";
 
 interface ControlCardProps {
   card: ControlCardData;
+  onActionClick?: (cardId: string, actionLabel: string) => void;
 }
 
-export function ControlCard({ card }: ControlCardProps) {
+export function ControlCard({ card, onActionClick }: ControlCardProps) {
   const isUnlocked = card.gateStatus === "unlocked";
   const isLocked = card.gateStatus === "locked";
 
@@ -71,6 +72,11 @@ export function ControlCard({ card }: ControlCardProps) {
               <button
                 key={action.label}
                 type="button"
+                onClick={
+                  onActionClick
+                    ? () => onActionClick(card.id, action.label)
+                    : undefined
+                }
                 className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-status-warning-border bg-status-warning-subtle px-3 text-[12px] font-medium leading-4 text-status-warning transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
               >
                 {action.icon === "pause" ? (
@@ -87,6 +93,11 @@ export function ControlCard({ card }: ControlCardProps) {
               variant={action.variant === "primary" ? "primary" : "secondary"}
               size="sm"
               disabled={action.locked}
+              onClick={
+                !action.locked && onActionClick
+                  ? () => onActionClick(card.id, action.label)
+                  : undefined
+              }
             >
               {action.icon === "lock" ? (
                 <Lock className="size-[11px]" strokeWidth={1.9} />

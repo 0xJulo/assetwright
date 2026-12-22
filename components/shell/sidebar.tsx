@@ -14,6 +14,7 @@ interface SidebarProps {
   activeMintAddress?: string;
   drafts: readonly SidebarDraftItem[];
   deployedTokens: readonly SidebarDeployedItem[];
+  onImportClick?: () => void;
 }
 
 export function Sidebar({
@@ -22,6 +23,7 @@ export function Sidebar({
   activeMintAddress,
   drafts,
   deployedTokens,
+  onImportClick,
 }: SidebarProps) {
   return (
     <aside className="flex w-[244px] shrink-0 flex-col justify-between border-r border-subtle bg-pane">
@@ -44,6 +46,7 @@ export function Sidebar({
             icon={<Download className="size-3.5" strokeWidth={1.8} />}
             label="Import Mint"
             active={activeNav === "import"}
+            onClick={onImportClick}
           />
         </nav>
 

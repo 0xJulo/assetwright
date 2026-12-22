@@ -7,9 +7,14 @@ import type { HolderAccountRow } from "@/data/console";
 interface HolderLookupProps {
   defaultQuery: string;
   accounts: readonly HolderAccountRow[];
+  onAccountAction?: (tokenAccountAddress: string, actionLabel: string) => void;
 }
 
-export function HolderLookup({ defaultQuery, accounts }: HolderLookupProps) {
+export function HolderLookup({
+  defaultQuery,
+  accounts,
+  onAccountAction,
+}: HolderLookupProps) {
   return (
     <section
       aria-labelledby="holder-lookup-heading"
@@ -92,6 +97,12 @@ export function HolderLookup({ defaultQuery, accounts }: HolderLookupProps) {
                   variant="secondary"
                   size="sm"
                   disabled={action.locked}
+                  onClick={
+                    !action.locked && onAccountAction
+                      ? () =>
+                          onAccountAction(acc.tokenAccountAddress, action.label)
+                      : undefined
+                  }
                 >
                   {action.locked ? (
                     <Lock className="size-[11px]" strokeWidth={1.9} />

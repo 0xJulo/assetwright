@@ -52,6 +52,10 @@ export function Input({
 
         <input
           id={inputId}
+          autoComplete={props.autoComplete ?? "off"}
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-protonpass-ignore="true"
           className={[
             "min-w-0 flex-1 bg-transparent text-primary placeholder:text-muted focus:outline-none disabled:cursor-not-allowed",
             mono

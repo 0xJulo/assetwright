@@ -13,6 +13,7 @@ interface ActionCardProps {
   actionHref?: string;
   actionIcon?: ReactNode;
   actionVariant?: ButtonVariant;
+  onActionClick?: () => void;
 }
 
 const LINK_VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -34,6 +35,7 @@ export function ActionCard({
   actionHref,
   actionIcon,
   actionVariant = "secondary",
+  onActionClick,
 }: ActionCardProps) {
   return (
     <div
@@ -68,7 +70,7 @@ export function ActionCard({
           {actionIcon}
         </Link>
       ) : (
-        <Button variant={actionVariant} size="md">
+        <Button variant={actionVariant} size="md" onClick={onActionClick}>
           <span>{actionLabel}</span>
           {actionIcon}
         </Button>

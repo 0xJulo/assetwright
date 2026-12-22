@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/shell/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { IdentitySection } from "@/components/workbench/identity-section";
@@ -9,18 +10,41 @@ import { AuthorityRow } from "@/components/workbench/authority-row";
 import { SummaryInspector } from "@/components/workbench/summary-inspector";
 import { ReviewView } from "@/components/workbench/review-view";
 import { DeployInspector } from "@/components/workbench/deploy-inspector";
+import {
+  HighRiskModal,
+  type HighRiskModalConfig,
+} from "@/components/modals/high-risk-modal";
+import { TxStatusModal } from "@/components/modals/tx-status-modal";
 import { MOCK_DEPLOYED_TOKENS, MOCK_DRAFTS } from "@/data/blueprints";
-import type { WorkbenchDraftData } from "@/data/workbench";
+import { resolveWorkbenchDraft } from "@/data/workbench";
 
-interface WorkbenchClientProps {
-  draft: WorkbenchDraftData;
-}
+const DEPLOY_HIGH_RISK_CONFIG: HighRiskModalConfig = {
+  mode: "warning",
+  title: "Confirm Irreversible Powers",
+  description:
+    "Deploying this token permanently enables the following high-impact rules onchain. Acknowledge each to proceed:",
+  cancelLabel: "Back to Review",
+  confirmLabel: "Confirm & Sign Deploy",
+  acknowledgements: [
+    "PermanentDelegate — Grants unrestricted forced transfer and forced burn over every holder account until revoked.",
+    "TransferFeeConfigAuthority = None — Permanently freezes fee rate & cap; settings can never be modified after deploy.",
+  ],
+};
 
-export function WorkbenchClient({ draft }: WorkbenchClientProps) {
-  const [mode, setMode] = useState<"edit" | "review">("edit");
+export function WorkbenchClient() {
+  const searchParams = useSearchParams();
+  const { draft, isNewNav } = resolveWorkbenchDraft(
+    searchParams.get("draft"),
+    searchParams.get("blueprint")
+  );
+
+  const [reviewDraftId, setReviewDraftId] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState<"summary" | "json">(
     "summary"
   );
+  const [confirmDeployOpen, setConfirmDeployOpen] = useState(false);
+  const [txStatusOpen, setTxStatusOpen] = useState(false);
+  const isReviewMode = reviewDraftId === draft.id;
 
   const complianceExtensions = draft.extensions.filter(
     (e) => e.group === "compliance"
@@ -34,7 +58,8 @@ export function WorkbenchClient({ draft }: WorkbenchClientProps) {
 
   return (
     <AppShell
-      activeDraftId={draft.id}
+      activeNav={isNewNav ? "new" : undefined}
+      activeDraftId={isNewNav ? undefined : draft.id}
       drafts={MOCK_DRAFTS}
       deployedTokens={MOCK_DEPLOYED_TOKENS}
       breadcrumb={
@@ -44,7 +69,7 @@ export function WorkbenchClient({ draft }: WorkbenchClientProps) {
             /
           </span>
           <span className="font-medium text-primary">{draft.name}</span>
-          {mode === "review" ? (
+          {isReviewMode ? (
             <Badge variant="accent" mono={false}>
               Review Mode · Locked
             </Badge>
@@ -59,25 +84,30 @@ export function WorkbenchClient({ draft }: WorkbenchClientProps) {
         </>
       }
       inspector={
-        mode === "review" ? (
+        isReviewMode ? (
           <DeployInspector
             draft={draft}
-            onBackToEdit={() => setMode("edit")}
+            onBackToEdit={() => setReviewDraftId(null)}
+            onDeployClick={() => setConfirmDeployOpen(true)}
           />
         ) : (
           <SummaryInspector
             draft={draft}
             activeTab={inspectorTab}
             onTabChange={setInspectorTab}
-            onReviewClick={() => setMode("review")}
+            onReviewClick={() => setReviewDraftId(draft.id)}
           />
         )
       }
     >
-      {mode === "review" ? (
-        <ReviewView draft={draft} onBackToEdit={() => setMode("edit")} />
+      {isReviewMode ? (
+        <ReviewView draft={draft} onBackToEdit={() => setReviewDraftId(null)} />
       ) : (
-        <div className="flex flex-col gap-6 px-9 py-7">
+        <div
+          key={draft.id}
+          suppressHydrationWarning
+          className="flex flex-col gap-6 px-9 py-7"
+        >
           {/* Header & Section Jump Anchors */}
           <header className="flex flex-col gap-3">
             <div className="space-y-1">
@@ -209,6 +239,24 @@ export function WorkbenchClient({ draft }: WorkbenchClientProps) {
           </section>
         </div>
       )}
+
+      <HighRiskModal
+        open={confirmDeployOpen}
+        config={DEPLOY_HIGH_RISK_CONFIG}
+        onClose={() => setConfirmDeployOpen(false)}
+        onConfirm={() => {
+          setConfirmDeployOpen(false);
+          setTxStatusOpen(true);
+        }}
+      />
+
+      <TxStatusModal
+        open={txStatusOpen}
+        onClose={() => setTxStatusOpen(false)}
+        variant="confirmed"
+        actionSummary="Token-2022 Mint Initialized on Devnet"
+        consoleHref="/tokens/7xK9MockMeridianFundShareDevnetMint4pQ2"
+      />
     </AppShell>
   );
 }

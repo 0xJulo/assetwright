@@ -7,12 +7,14 @@ interface TopBarProps {
   breadcrumb: ReactNode;
   walletAddress?: string;
   walletBalanceSol?: string;
+  onWalletClick?: () => void;
 }
 
 export function TopBar({
   breadcrumb,
   walletAddress = "9xR2…3mK8",
   walletBalanceSol = "4.82",
+  onWalletClick,
 }: TopBarProps) {
   return (
     <header className="flex h-12 shrink-0 items-center border-b border-subtle bg-pane">
@@ -29,7 +31,11 @@ export function TopBar({
 
         <div className="flex shrink-0 items-center gap-2.5">
           <DevnetBadge />
-          <WalletPill address={walletAddress} balanceSol={walletBalanceSol} />
+          <WalletPill
+            address={walletAddress}
+            balanceSol={walletBalanceSol}
+            onClick={onWalletClick}
+          />
         </div>
       </div>
     </header>

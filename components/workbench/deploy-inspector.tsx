@@ -11,11 +11,13 @@ import type { WorkbenchDraftData } from "@/data/workbench";
 interface DeployInspectorProps {
   draft: WorkbenchDraftData;
   onBackToEdit: () => void;
+  onDeployClick: () => void;
 }
 
 export function DeployInspector({
   draft,
   onBackToEdit,
+  onDeployClick,
 }: DeployInspectorProps) {
   const totalBytes = draft.baseAndFixedBytes + draft.utf8Bytes;
 
@@ -110,6 +112,7 @@ export function DeployInspector({
           variant="primary"
           size="md"
           className="h-[42px] w-full text-[13.5px]"
+          onClick={onDeployClick}
         >
           <span>Deploy to Devnet</span>
           <ArrowRight className="size-[15px]" strokeWidth={2} />

@@ -17,6 +17,8 @@ const INSPECTOR_TABS: readonly SegmentedOption<"authorities" | "metadata">[] = [
 
 interface AuthoritiesInspectorProps {
   mint: LiveConsoleMockData;
+  onTransferRole?: (role: string) => void;
+  onRevokeRole?: (role: string, holderShort: string) => void;
 }
 
 function isSafeHttpsUrl(value: string): boolean {
@@ -27,7 +29,11 @@ function isSafeHttpsUrl(value: string): boolean {
   }
 }
 
-export function AuthoritiesInspector({ mint }: AuthoritiesInspectorProps) {
+export function AuthoritiesInspector({
+  mint,
+  onTransferRole,
+  onRevokeRole,
+}: AuthoritiesInspectorProps) {
   const [tab, setTab] = useState<"authorities" | "metadata">("authorities");
   const heldCount = mint.authorities.filter((a) => a.status === "you").length;
 
@@ -119,12 +125,22 @@ export function AuthoritiesInspector({ mint }: AuthoritiesInspectorProps) {
                       <div className="flex items-center gap-2.5 text-[11px] font-medium leading-[14px]">
                         <button
                           type="button"
+                          onClick={
+                            onTransferRole
+                              ? () => onTransferRole(auth.role)
+                              : undefined
+                          }
                           className="cursor-pointer text-accent transition-opacity hover:opacity-80"
                         >
                           Transfer
                         </button>
                         <button
                           type="button"
+                          onClick={
+                            onRevokeRole
+                              ? () => onRevokeRole(auth.role, auth.holderShort)
+                              : undefined
+                          }
                           className="cursor-pointer text-status-danger transition-opacity hover:opacity-80"
                         >
                           Revoke

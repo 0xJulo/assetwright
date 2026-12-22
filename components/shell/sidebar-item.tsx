@@ -6,6 +6,7 @@ interface SidebarNavItemProps {
   label: string;
   href?: string;
   active?: boolean;
+  onClick?: () => void;
 }
 
 export function SidebarNavItem({
@@ -13,6 +14,7 @@ export function SidebarNavItem({
   label,
   href,
   active = false,
+  onClick,
 }: SidebarNavItemProps) {
   const classes = [
     "flex w-full cursor-pointer items-center gap-[9px] rounded-[7px] px-2.5 py-[7px] text-left text-[13px] leading-[18px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
@@ -43,6 +45,7 @@ export function SidebarNavItem({
   return (
     <button
       type="button"
+      onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={classes}
     >
