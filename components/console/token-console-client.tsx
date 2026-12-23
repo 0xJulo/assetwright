@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/shell/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { MintHeader } from "@/components/console/mint-header";
+import { ConsoleOverview } from "@/components/console/console-overview";
 import { HolderLookup } from "@/components/console/holder-lookup";
 import { ControlCard } from "@/components/console/control-card";
 import { AuthoritiesInspector } from "@/components/console/authorities-inspector";
@@ -20,15 +21,48 @@ import { TxStatusModal } from "@/components/modals/tx-status-modal";
 import { MOCK_DEPLOYED_TOKENS, MOCK_DRAFTS } from "@/data/blueprints";
 import type { LiveConsoleMockData } from "@/data/console";
 
+type ConsoleTabId = "overview" | "compliance" | "economics";
+
 interface TokenConsoleClientProps {
   mint: LiveConsoleMockData;
 }
 
+const COMPLIANCE_CARD_IDS = new Set(["compliance", "forced-recovery"]);
+
 export function TokenConsoleClient({ mint }: TokenConsoleClientProps) {
+  const [activeTab, setActiveTab] = useState<ConsoleTabId>("overview");
   const [drawerReq, setDrawerReq] = useState<ActionDrawerRequest | null>(null);
   const [highRiskConfig, setHighRiskConfig] =
     useState<HighRiskModalConfig | null>(null);
   const [txModalSummary, setTxModalSummary] = useState<string | null>(null);
+
+  const complianceCards = mint.controlCards.filter((c) =>
+    COMPLIANCE_CARD_IDS.has(c.id)
+  );
+  const economicsCards = mint.controlCards.filter(
+    (c) => !COMPLIANCE_CARD_IDS.has(c.id)
+  );
+
+  const tabs: readonly {
+    id: ConsoleTabId;
+    step: string;
+    label: string;
+    meta: string;
+  }[] = [
+    { id: "overview", step: "01", label: "Overview", meta: "Live" },
+    {
+      id: "compliance",
+      step: "02",
+      label: "Holders & Compliance",
+      meta: `${mint.holderAccounts.length} accts`,
+    },
+    {
+      id: "economics",
+      step: "03",
+      label: "Supply & Economics",
+      meta: `${economicsCards.length} controls`,
+    },
+  ];
 
   function openDrawer(
     kind: ActionDrawerKind,
@@ -151,43 +185,105 @@ export function TokenConsoleClient({ mint }: TokenConsoleClientProps) {
     >
       <div
         suppressHydrationWarning
-        className="flex flex-col gap-[22px] px-8 py-6 pb-10"
+        className="flex flex-col gap-6 px-8 py-6 pb-10"
       >
         <MintHeader mint={mint} />
 
-        <HolderLookup
-          defaultQuery={mint.lookupQuery}
-          accounts={mint.holderAccounts}
-          onAccountAction={handleAccountAction}
-        />
-
-        <section
-          aria-labelledby="controls-heading"
-          className="flex flex-col gap-3"
+        {/* Clean Underline Tab Bar matching Workbench */}
+        <div
+          role="tablist"
+          aria-label="Management console sections"
+          className="flex items-center gap-6 border-b border-subtle"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              id="controls-heading"
-              className="text-[15px] font-semibold leading-5 text-primary"
-            >
-              Operations &amp; Extension Controls
-            </h2>
-            <p className="text-[11.5px] leading-4 text-muted">
-              Rendered only for enabled extensions · Gated by live on-chain
-              authority
-            </p>
-          </div>
+          {tabs.map((tab) => {
+            const isActive = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={[
+                  "-mb-px flex cursor-pointer items-center gap-2 border-b-2 pb-3 text-[13px] leading-[18px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
+                  isActive
+                    ? "border-accent font-medium text-primary"
+                    : "border-transparent font-normal text-muted hover:text-body",
+                ].join(" ")}
+              >
+                <span
+                  className={[
+                    "font-mono text-[11px]",
+                    isActive ? "text-accent" : "text-muted",
+                  ].join(" ")}
+                >
+                  {tab.step}
+                </span>
+                <span>{tab.label}</span>
+                <span
+                  className={[
+                    "rounded-[5px] px-1.5 py-[1px] font-mono text-[10.5px] leading-[14px]",
+                    isActive
+                      ? "bg-accent-subtle text-accent"
+                      : "bg-surface text-muted",
+                  ].join(" ")}
+                >
+                  {tab.meta}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-            {mint.controlCards.map((card) => (
-              <ControlCard
-                key={card.id}
-                card={card}
-                onActionClick={handleCardAction}
+        {/* Active Tab Content */}
+        <div role="tabpanel">
+          {activeTab === "overview" ? (
+            <ConsoleOverview mint={mint} onQuickAction={handleCardAction} />
+          ) : activeTab === "compliance" ? (
+            <div className="flex flex-col gap-5">
+              <HolderLookup
+                defaultQuery={mint.lookupQuery}
+                accounts={mint.holderAccounts}
+                onAccountAction={handleAccountAction}
               />
-            ))}
-          </div>
-        </section>
+
+              <section className="flex flex-col gap-3">
+                <h2 className="font-mono text-[10.5px] leading-[14px] tracking-[0.06em] text-muted">
+                  COMPLIANCE &amp; EMERGENCY CONTROLS
+                </h2>
+                <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+                  {complianceCards.map((card) => (
+                    <ControlCard
+                      key={card.id}
+                      card={card}
+                      onActionClick={handleCardAction}
+                    />
+                  ))}
+                </div>
+              </section>
+            </div>
+          ) : (
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-mono text-[10.5px] leading-[14px] tracking-[0.06em] text-muted">
+                  SUPPLY, YIELD, FEES &amp; METADATA
+                </h2>
+                <p className="text-[11.5px] leading-4 text-muted">
+                  Gated by live on-chain authority
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+                {economicsCards.map((card) => (
+                  <ControlCard
+                    key={card.id}
+                    card={card}
+                    onActionClick={handleCardAction}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
       <ActionDrawer
