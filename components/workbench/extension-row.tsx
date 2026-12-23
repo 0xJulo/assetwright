@@ -4,16 +4,19 @@ import type { WorkbenchExtensionItem } from "@/data/workbench";
 
 interface ExtensionRowProps {
   item: WorkbenchExtensionItem;
+  compact?: boolean;
 }
 
-export function ExtensionRow({ item }: ExtensionRowProps) {
+export function ExtensionRow({ item, compact = false }: ExtensionRowProps) {
   const isBlocked = item.status === "blocked";
   const isEnabled = item.status === "enabled";
+  const isSlim = compact && !isEnabled;
 
   return (
     <div
       className={[
-        "flex items-start gap-3 rounded-[9px] border px-3.5 py-2.5 transition-colors",
+        "flex items-start gap-3 rounded-[9px] border px-3.5 transition-colors",
+        isSlim ? "py-2" : "py-2.5",
         isBlocked
           ? "border-status-danger-border bg-status-danger-subtle"
           : isEnabled
@@ -31,55 +34,60 @@ export function ExtensionRow({ item }: ExtensionRowProps) {
         )}
       </span>
 
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-[7px]">
-          <span
-            className={[
-              "text-[13px] font-medium leading-[17px]",
-              isBlocked
-                ? "text-status-danger"
-                : isEnabled
-                  ? "text-primary"
-                  : "text-body",
-            ].join(" ")}
-          >
-            {item.title}
-          </span>
+      <div className={["min-w-0 flex-1", isSlim ? "space-y-0.5" : "space-y-1"].join(" ")}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-[7px]">
+            <span
+              className={[
+                "text-[13px] font-medium leading-[17px]",
+                isBlocked
+                  ? "text-status-danger"
+                  : isEnabled
+                    ? "text-primary"
+                    : "text-body",
+              ].join(" ")}
+            >
+              {item.title}
+            </span>
 
-          <Badge
-            variant={isBlocked ? "danger" : "code"}
-            mono
-          >
-            {item.splTag}
-          </Badge>
-
-          {item.warningBadge ? (
-            <Badge variant="warning" mono={false}>
-              {item.warningBadge}
+            <Badge variant={isBlocked ? "danger" : "code"} mono>
+              {item.splTag}
             </Badge>
-          ) : null}
 
-          {item.infoBadge ? (
-            <Badge variant="accent" mono={false}>
-              {item.infoBadge}
-            </Badge>
-          ) : null}
+            {item.warningBadge ? (
+              <Badge variant="warning" mono={false}>
+                {item.warningBadge}
+              </Badge>
+            ) : null}
 
-          {item.mutedBadge ? (
-            <Badge variant="muted" mono={false}>
-              {item.mutedBadge}
-            </Badge>
+            {item.infoBadge ? (
+              <Badge variant="accent" mono={false}>
+                {item.infoBadge}
+              </Badge>
+            ) : null}
+
+            {item.mutedBadge ? (
+              <Badge variant="muted" mono={false}>
+                {item.mutedBadge}
+              </Badge>
+            ) : null}
+          </div>
+
+          {isSlim && !isBlocked ? (
+            <span className="font-mono text-[10.5px] text-muted">Off</span>
           ) : null}
         </div>
 
-        <p
-          className={[
-            "text-[12px] leading-4",
-            isBlocked ? "text-status-danger" : "text-secondary",
-          ].join(" ")}
-        >
-          {item.description}
-        </p>
+        {!isSlim || isBlocked ? (
+          <p
+            className={[
+              "text-[12px] leading-4",
+              isBlocked ? "text-status-danger" : "text-secondary",
+            ].join(" ")}
+          >
+            {item.description}
+          </p>
+        ) : null}
 
         {item.params && item.params.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 pt-1">

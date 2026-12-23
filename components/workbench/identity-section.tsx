@@ -32,7 +32,7 @@ export function IdentitySection({
             id="identity-heading"
             className="text-[15px] font-semibold leading-5 text-primary"
           >
-            1. Identity &amp; On-Chain Metadata
+            Identity &amp; On-Chain Metadata
           </h2>
           <p className="text-[12px] leading-4 text-muted">
             Auto-couples MetadataPointer + TokenMetadata pointing directly to
