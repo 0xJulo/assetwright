@@ -15,16 +15,16 @@ import {
 
 const base64Decoder = getBase64Decoder();
 
-describe("Devnet RPC & Cluster Lock (lib/solana/rpc.ts)", () => {
+describe("Devnet RPC & Cluster Lock (lib/solana/rpc)", () => {
   test("resolveDevnetRpcUrl falls back to public Devnet on empty or invalid URL", () => {
     expect(resolveDevnetRpcUrl(undefined)).toBe(PUBLIC_DEVNET_RPC_URL);
     expect(resolveDevnetRpcUrl("   ")).toBe(PUBLIC_DEVNET_RPC_URL);
     expect(resolveDevnetRpcUrl("javascript:alert(1)")).toBe(
       PUBLIC_DEVNET_RPC_URL,
     );
-    expect(resolveDevnetRpcUrl("https://devnet.helius-rpc.com/?api-key=test")).toBe(
-      "https://devnet.helius-rpc.com/?api-key=test",
-    );
+    expect(
+      resolveDevnetRpcUrl("https://devnet.helius-rpc.com/?api-key=test"),
+    ).toBe("https://devnet.helius-rpc.com/?api-key=test");
   });
 
   test("explorer URLs are strictly locked to Devnet", () => {
@@ -79,7 +79,6 @@ describe("Devnet RPC & Cluster Lock (lib/solana/rpc.ts)", () => {
     expect(result).toBe("ok");
     expect(attempts).toBe(3);
 
-    // Non-transient error should fail immediately without retrying
     let nonTransientAttempts = 0;
     await expect(
       withRpcBackoff(
@@ -92,7 +91,6 @@ describe("Devnet RPC & Cluster Lock (lib/solana/rpc.ts)", () => {
     ).rejects.toThrow("Invalid mint account");
     expect(nonTransientAttempts).toBe(1);
 
-    // Aborted signal should stop immediately
     const controller = new AbortController();
     controller.abort();
     await expect(
@@ -103,11 +101,11 @@ describe("Devnet RPC & Cluster Lock (lib/solana/rpc.ts)", () => {
   test("decodeClockSysvarData decodes 40-byte Clock layout and rejects short buffers", () => {
     const buf = new ArrayBuffer(40);
     const view = new DataView(buf);
-    view.setBigUint64(0, 500_000_000n, true); // slot
-    view.setBigInt64(8, 1_798_000_000n, true); // epochStartTimestamp
-    view.setBigUint64(16, 1245n, true); // epoch
-    view.setBigUint64(24, 1246n, true); // leaderScheduleEpoch
-    view.setBigInt64(32, 1_798_444_230n, true); // unixTimestamp
+    view.setBigUint64(0, 500_000_000n, true);
+    view.setBigInt64(8, 1_798_000_000n, true);
+    view.setBigUint64(16, 1245n, true);
+    view.setBigUint64(24, 1246n, true);
+    view.setBigInt64(32, 1_798_444_230n, true);
 
     const clock = decodeClockSysvarData(new Uint8Array(buf));
     expect(clock).toEqual({
@@ -144,7 +142,10 @@ describe("Devnet RPC & Cluster Lock (lib/solana/rpc.ts)", () => {
             value: addrs.map((_, idx) =>
               idx === 0
                 ? {
-                    data: [base64Decoder.decode(new Uint8Array([1, 2, 3])), "base64"],
+                    data: [
+                      base64Decoder.decode(new Uint8Array([1, 2, 3])),
+                      "base64",
+                    ],
                     executable: false,
                     lamports: 1_500_000n,
                     owner,
