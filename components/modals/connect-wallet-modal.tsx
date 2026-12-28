@@ -201,7 +201,7 @@ export function ConnectWalletModal({ open, onClose }: ConnectWalletModalProps) {
                       className={[
                         "flex w-full cursor-pointer items-center justify-between rounded-[6px] border px-2.5 py-1.5 font-mono text-[11.5px] transition-colors",
                         isCurrent
-                          ? "border-accent-border bg-accent-soft text-primary"
+                          ? "border-accent-border bg-accent-subtle text-primary"
                           : "border-subtle bg-surface text-secondary hover:border-default hover:text-primary",
                       ].join(" ")}
                     >
@@ -249,7 +249,7 @@ export function ConnectWalletModal({ open, onClose }: ConnectWalletModalProps) {
               className={[
                 "flex w-full cursor-pointer items-center justify-between gap-3 rounded-[8px] border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60",
                 isActive
-                  ? "border-accent-border bg-accent-soft"
+                  ? "border-accent-border bg-accent-subtle"
                   : "border-strong bg-elevated hover:border-accent-border",
               ].join(" ")}
             >
